@@ -181,6 +181,10 @@ them ("Apple could not verify PyStereo is free of malware"). For release
 zips, sign and notarise them. This needs an Apple Developer Program
 membership; no App Store listing is involved.
 
+Use an individual (personal) membership, not a company's. The signature
+names the team that signed it, anyone can read it, and the bundles
+include ml-sharp, which is under Apple's research-only license.
+
 One-time setup:
 
 1. Create a **Developer ID Application** certificate (only the team's
