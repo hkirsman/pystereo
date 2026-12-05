@@ -8,6 +8,7 @@
 #
 # Output: dist/PyStereoWeb/  (Windows: binary + _internal; macOS: PyStereoWeb.app via BUNDLE).
 #
+import os
 import pathlib
 import sys
 
@@ -26,6 +27,13 @@ block_cipher = None
 
 REPO = pathlib.Path(SPECPATH).resolve().parent
 _PACKAGING = pathlib.Path(SPECPATH).resolve()
+
+# macOS signing: compile-binaries-mac.sh sets PYSTEREO_CODESIGN_IDENTITY to a
+# "Developer ID Application" identity, and every binary is then signed with
+# the hardened runtime so the bundle can be notarised. Unset means ad-hoc
+# signing, which Gatekeeper blocks on other Macs.
+CODESIGN_IDENTITY = os.environ.get("PYSTEREO_CODESIGN_IDENTITY") or None
+ENTITLEMENTS = str(_PACKAGING / "entitlements.plist") if CODESIGN_IDENTITY else None
 
 if sys.platform == "win32":
     ICON = (_PACKAGING / "pystereo.ico").resolve()
@@ -179,8 +187,8 @@ exe = EXE(
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
+    codesign_identity=CODESIGN_IDENTITY,
+    entitlements_file=ENTITLEMENTS,
     icon=str(ICON) if ICON is not None else None,
 )
 

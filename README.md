@@ -174,6 +174,44 @@ First launch still needs an explicit model download (web **Download**, batch
 Distribute either bundle by zipping the whole output folder, including
 `_internal/`.
 
+### Signed and notarised macOS builds
+
+Unsigned bundles open on the Mac that built them, but other Macs refuse
+them ("Apple could not verify PyStereo is free of malware"). For release
+zips, sign and notarise them. This needs an Apple Developer Program
+membership; no App Store listing is involved.
+
+One-time setup:
+
+1. Create a **Developer ID Application** certificate (only the team's
+   Account Holder can): Xcode > Settings > Accounts > Manage Certificates
+   > + > Developer ID Application. An "Apple Development" certificate does
+   not work for this.
+2. Make an app-specific password at https://account.apple.com (Sign-In and
+   Security > App-Specific Passwords), then store it for notarytool:
+
+   ```bash
+   xcrun notarytool store-credentials pystereo-notary --apple-id <apple-id> --team-id <team-id>
+   ```
+
+3. Find the exact identity name:
+
+   ```bash
+   security find-identity -v -p codesigning
+   ```
+
+Then build with it:
+
+```bash
+PYSTEREO_CODESIGN_IDENTITY="Developer ID Application: <name> (<team-id>)" ./compile-binaries-mac.sh
+```
+
+The script signs every binary with the hardened runtime
+(`packaging/entitlements.plist` allows the JIT and in-memory code PyTorch
+and Taichi need), sends each app to Apple's notary service, staples the
+ticket and zips the result. If Apple rejects a bundle, the script prints
+the notary log, which names each file that failed.
+
 ## Pipeline stages
 
 1. **Depth estimation** - Depth Anything V2 (or configurable model)
